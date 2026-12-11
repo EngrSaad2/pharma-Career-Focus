@@ -49,8 +49,8 @@
             @csrf
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
                 <div class="md:col-span-6">
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Google Meet / Zoom URL <span class="text-red-500">*</span></label>
-                    <input type="url" name="meeting_link" value="{{ old('meeting_link', $lastMeetingLink ?? '') }}" required placeholder="https://meet.google.com/xxx-yyyy-zzz" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] focus:ring-2 focus:ring-[#0085FF] bg-white">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Zoom / Google Meet URL <span class="text-red-500">*</span></label>
+                    <input type="url" name="meeting_link" value="{{ old('meeting_link', $lastMeetingLink ?? '') }}" required placeholder="https://us05web.zoom.us/j/... or https://meet.google.com/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] focus:ring-2 focus:ring-[#0085FF] bg-white">
                 </div>
                 <div class="md:col-span-3">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Target Audience <span class="text-red-500">*</span></label>
@@ -62,12 +62,20 @@
                 </div>
                 <div class="md:col-span-3">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Timing (Optional)</label>
-                    <input type="text" name="session_time" value="7:30 PM – 10:00 PM (BST)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white">
+                    <input type="text" name="session_time" value="{{ old('session_time', $lastSessionTime ?? 'Dec 18, 2026 10:30 AM Dhaka') }}" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white">
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div class="md:col-span-9">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Meeting ID (Optional)</label>
+                    <input type="text" name="meeting_id" value="{{ old('meeting_id', $lastMeetingId ?? '') }}" placeholder="e.g. 845 7810 9877" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] bg-white">
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Passcode (Optional)</label>
+                    <input type="text" name="meeting_passcode" value="{{ old('meeting_passcode', $lastMeetingPasscode ?? '') }}" placeholder="e.g. mU7iuj" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] bg-white">
+                </div>
+                <div class="md:col-span-4">
                     <label class="block text-xs font-bold text-slate-700 mb-1">Custom Note / Checklist (Optional)</label>
                     <input type="text" name="custom_note" placeholder="e.g. Please join 5 minutes early with notebook ready." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white">
                 </div>

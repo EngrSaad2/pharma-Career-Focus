@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminMeetingBroadcastReportMail;
 use App\Mail\SeminarBroadcastUpdateMail;
 use App\Mail\SeminarMeetingLinkMail;
 use App\Mail\SeminarPaymentRejectedMail;
@@ -398,9 +399,21 @@ class AdminSeminarController extends Controller
         ];
 
         $lastMeetingLink = SiteSetting::get('last_seminar_meeting_link', '');
+        $lastMeetingId = SiteSetting::get('last_seminar_meeting_id', '');
+        $lastMeetingPasscode = SiteSetting::get('last_seminar_meeting_passcode', '');
+        $lastSessionTime = SiteSetting::get('last_seminar_session_time', 'Dec 18, 2026 10:30 AM Dhaka');
         $lastMeetingLinkSentAt = SiteSetting::get('last_seminar_meeting_link_sent_at', '');
 
-        return view('admin.seminars.registrations', compact('registrations', 'seminars', 'counts', 'lastMeetingLink', 'lastMeetingLinkSentAt'));
+        return view('admin.seminars.registrations', compact(
+            'registrations',
+            'seminars',
+            'counts',
+            'lastMeetingLink',
+            'lastMeetingId',
+            'lastMeetingPasscode',
+            'lastSessionTime',
+            'lastMeetingLinkSentAt'
+        ));
     }
 
     /**
@@ -703,22 +716,26 @@ class AdminSeminarController extends Controller
     {
         $validated = $request->validate([
             'meeting_link' => 'required|url|max:500',
+            'meeting_id' => 'nullable|string|max:100',
+            'meeting_passcode' => 'nullable|string|max:100',
             'target' => 'required|string|in:all,1,2',
-            'session_time' => 'nullable|string|max:100',
+            'session_time' => 'nullable|string|max:150',
             'custom_note' => 'nullable|string|max:2000',
         ]);
 
         $meetingLink = trim($validated['meeting_link']);
-        $sessionTime = $validated['session_time'] ?: '7:30 PM – 10:00 PM (BST)';
-        $customNote = $validated['custom_note'] ?: null;
+        $meetingId = !empty($validated['meeting_id']) ? trim($validated['meeting_id']) : null;
+        $meetingPasscode = !empty($validated['meeting_passcode']) ? trim($validated['meeting_passcode']) : null;
+        $sessionTime = !empty($validated['session_time']) ? trim($validated['session_time']) : 'Dec 18, 2026 10:30 AM Dhaka';
+        $customNote = !empty($validated['custom_note']) ? trim($validated['custom_note']) : null;
         $target = $validated['target'];
 
         if ($target === '1') {
             $query = SeminarRegistration::where('seminar_id', 1);
-            $targetTitle = 'Module 1: Career in Pharmaceutical Industrial Operations (Friday Session)';
+            $targetTitle = 'Module 1: Career in Pharmaceutical Industrial Operations';
         } elseif ($target === '2') {
             $query = SeminarRegistration::where('seminar_id', 2);
-            $targetTitle = 'Module 2: Career in Pharmaceutical Marketing (Saturday Session)';
+            $targetTitle = 'Module 2: Career in Pharmaceutical Marketing';
         } else {
             $query = SeminarRegistration::query();
             $targetTitle = 'Pharmaceutical Career Development Program (PCDP)';
@@ -736,8 +753,13 @@ class AdminSeminarController extends Controller
             return back()->with('error', 'No registered candidate emails found for the selected target.');
         }
 
-        // Save last sent meeting link settings
+        $sentAt = now()->format('M d, Y h:i A (T)');
+
+        // Save last sent meeting link settings so admin can resend from dashboard
         SiteSetting::set('last_seminar_meeting_link', $meetingLink);
+        SiteSetting::set('last_seminar_meeting_id', $meetingId ?? '');
+        SiteSetting::set('last_seminar_meeting_passcode', $meetingPasscode ?? '');
+        SiteSetting::set('last_seminar_session_time', $sessionTime);
         SiteSetting::set('last_seminar_meeting_link_sent_at', now()->toDateTimeString());
         SiteSetting::set('last_seminar_meeting_link_target', $target);
 
@@ -753,6 +775,7 @@ class AdminSeminarController extends Controller
         @set_time_limit(300);
         $sentCount = 0;
         $failedCount = 0;
+        $failedEmails = [];
 
         foreach ($uniqueRegistrations as $reg) {
             try {
@@ -761,7 +784,9 @@ class AdminSeminarController extends Controller
                     $meetingLink,
                     $sessionTime,
                     $customNote,
-                    $targetTitle
+                    $targetTitle,
+                    $meetingId,
+                    $meetingPasscode
                 ));
 
                 SeminarEmailLog::create([
@@ -776,6 +801,7 @@ class AdminSeminarController extends Controller
                 $sentCount++;
             } catch (\Throwable $e) {
                 $failedCount++;
+                $failedEmails[] = $reg->email;
                 Log::error("Failed sending meeting link to {$reg->email}: " . $e->getMessage());
 
                 SeminarEmailLog::create([
@@ -790,7 +816,27 @@ class AdminSeminarController extends Controller
             }
         }
 
-        $msg = "✓ Live meeting link successfully dispatched to {$sentCount} registered candidate email(s)!";
+        // Send summary report to admin email
+        $adminReportEmail = 'bashar3074@gmail.com';
+        try {
+            Mail::to($adminReportEmail)->send(new AdminMeetingBroadcastReportMail(
+                $sentCount,
+                $failedCount,
+                $uniqueRegistrations->count(),
+                $meetingLink,
+                $meetingId,
+                $meetingPasscode,
+                $sessionTime,
+                $targetTitle,
+                $sentAt,
+                $customNote,
+                $failedEmails
+            ));
+        } catch (\Throwable $e) {
+            Log::error("Failed sending admin broadcast report to {$adminReportEmail}: " . $e->getMessage());
+        }
+
+        $msg = "✓ Live meeting link successfully dispatched to {$sentCount} registered candidate email(s)! Report emailed to {$adminReportEmail}.";
         if ($failedCount > 0) {
             $msg .= " ({$failedCount} delivery attempts failed).";
         }

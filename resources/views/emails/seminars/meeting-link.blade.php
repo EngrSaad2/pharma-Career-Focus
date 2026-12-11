@@ -72,10 +72,15 @@
                                 We are excited to welcome you to the live cohort session! Below are your official online meeting credentials. Please save this email and join on time.
                             </p>
 
-                            {{-- Google Meet Callout Box --}}
+                            @php
+                                $isZoom = str_contains(strtolower($meetingLink ?? ''), 'zoom.us');
+                                $platformLabel = $isZoom ? 'Zoom Live Meeting' : 'Google Meet / Web Live';
+                            @endphp
+
+                            {{-- Meeting Callout Box --}}
                             <div class="meet-box" style="background: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%); border: 2px solid #86efac; border-radius: 14px; padding: 24px 20px; text-align: center; margin-bottom: 26px;">
                                 <div style="display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #047857; margin-bottom: 8px;">
-                                    🟢 Online Live Room (Google Meet / Web)
+                                    🟢 {{ $platformLabel }}
                                 </div>
                                 <h3 style="margin: 0 0 16px; font-size: 18px; font-weight: 900; color: #064e3b;">
                                     Click Below to Join Session
@@ -91,8 +96,27 @@
                                     </a>
                                 </div>
 
+                                @if(!empty($meetingId) || !empty($meetingPasscode))
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 16px 0 12px; background-color: #ffffff; border: 1px solid #a7f3d0; border-radius: 10px; overflow: hidden;">
+                                        <tr>
+                                            @if(!empty($meetingId))
+                                                <td style="padding: 12px 14px; text-align: center; {{ !empty($meetingPasscode) ? 'border-right: 1px solid #d1fae5; width: 50%;' : '' }}">
+                                                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #047857; margin-bottom: 4px;">Meeting ID</div>
+                                                    <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 16px; font-weight: 900; color: #00245A; letter-spacing: 0.5px;">{{ $meetingId }}</div>
+                                                </td>
+                                            @endif
+                                            @if(!empty($meetingPasscode))
+                                                <td style="padding: 12px 14px; text-align: center; {{ !empty($meetingId) ? 'width: 50%;' : '' }}">
+                                                    <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #047857; margin-bottom: 4px;">Passcode</div>
+                                                    <div style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 16px; font-weight: 900; color: #00245A; letter-spacing: 0.5px;">{{ $meetingPasscode }}</div>
+                                                </td>
+                                            @endif
+                                        </tr>
+                                    </table>
+                                @endif
+
                                 {{-- Direct URL Fallback --}}
-                                <p style="margin: 16px 0 6px; font-size: 12px; color: #065f46; font-weight: 600;">
+                                <p style="margin: 14px 0 6px; font-size: 12px; color: #065f46; font-weight: 600;">
                                     Or copy & paste this direct URL into your browser:
                                 </p>
                                 <div style="background-color: #ffffff; border: 1px dashed #6ee7b7; padding: 9px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; color: #00245A; word-break: break-all; text-align: center; font-weight: 700;">
@@ -112,17 +136,25 @@
                                     <td style="padding: 10px 16px; color: #00245A; font-weight: 800; border-bottom: 1px solid #f1f5f9;">{{ $registration->seminar->title ?? 'PCDP Module' }}</td>
                                 </tr>
                                 <tr>
-                                    <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Session Schedule:</td>
-                                    <td style="padding: 10px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9;">Every Friday & Saturday</td>
-                                </tr>
-                                <tr>
-                                    <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Timing:</td>
+                                    <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Date & Timing:</td>
                                     <td style="padding: 10px 16px; color: #0f172a; font-weight: 700; border-bottom: 1px solid #f1f5f9;">{{ $sessionTime }}</td>
                                 </tr>
                                 <tr>
                                     <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Platform:</td>
-                                    <td style="padding: 10px 16px; color: #0085FF; font-weight: 800; border-bottom: 1px solid #f1f5f9;">Google Meet Live</td>
+                                    <td style="padding: 10px 16px; color: #0085FF; font-weight: 800; border-bottom: 1px solid #f1f5f9;">{{ $platformLabel }}</td>
                                 </tr>
+                                @if(!empty($meetingId))
+                                    <tr>
+                                        <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Meeting ID:</td>
+                                        <td style="padding: 10px 16px; color: #00245A; font-family: monospace; font-weight: 800; font-size: 13px; border-bottom: 1px solid #f1f5f9;">{{ $meetingId }}</td>
+                                    </tr>
+                                @endif
+                                @if(!empty($meetingPasscode))
+                                    <tr>
+                                        <td style="padding: 10px 16px; color: #64748b; font-weight: 600; border-bottom: 1px solid #f1f5f9;">Passcode:</td>
+                                        <td style="padding: 10px 16px; color: #00245A; font-family: monospace; font-weight: 800; font-size: 13px; border-bottom: 1px solid #f1f5f9;">{{ $meetingPasscode }}</td>
+                                    </tr>
+                                @endif
                                 <tr>
                                     <td style="padding: 10px 16px; color: #64748b; font-weight: 600;">Your Pass Reference:</td>
                                     <td style="padding: 10px 16px; color: #00245A; font-family: monospace; font-weight: 800; font-size: 13px;">{{ $registration->registration_reference }}</td>
@@ -183,3 +215,4 @@
 
 </body>
 </html>
+

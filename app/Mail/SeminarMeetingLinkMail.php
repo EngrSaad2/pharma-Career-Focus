@@ -18,19 +18,25 @@ class SeminarMeetingLinkMail extends Mailable
     public $sessionTime;
     public $customNote;
     public $targetTitle;
+    public $meetingId;
+    public $meetingPasscode;
 
     public function __construct(
         SeminarRegistration $registration,
         string $meetingLink,
         ?string $sessionTime = null,
         ?string $customNote = null,
-        string $targetTitle = 'Pharmaceutical Career Development Program (PCDP)'
+        string $targetTitle = 'Pharmaceutical Career Development Program (PCDP)',
+        ?string $meetingId = null,
+        ?string $meetingPasscode = null
     ) {
         $this->registration = $registration;
         $this->meetingLink = $meetingLink;
-        $this->sessionTime = $sessionTime ?: '7:30 PM – 10:00 PM (BST)';
+        $this->sessionTime = $sessionTime ?: 'Dec 18, 2026 10:30 AM Dhaka';
         $this->customNote = $customNote;
         $this->targetTitle = $targetTitle;
+        $this->meetingId = $meetingId;
+        $this->meetingPasscode = $meetingPasscode;
     }
 
     public function envelope(): Envelope
@@ -54,3 +60,4 @@ class SeminarMeetingLinkMail extends Mailable
         return [];
     }
 }
+

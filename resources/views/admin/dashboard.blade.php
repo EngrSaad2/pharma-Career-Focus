@@ -111,7 +111,7 @@
                 {{-- Meeting Link Input --}}
                 <div class="md:col-span-6">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                        Google Meet / Zoom URL <span class="text-red-500">*</span>
+                        Zoom / Google Meet URL <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-sm">
@@ -121,10 +121,10 @@
                                name="meeting_link" 
                                value="{{ old('meeting_link', $lastMeetingLink) }}" 
                                required 
-                               placeholder="https://meet.google.com/xxx-yyyy-zzz or https://zoom.us/j/..." 
+                               placeholder="https://us05web.zoom.us/j/... or https://meet.google.com/..." 
                                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-mono text-[#00245A] focus:ring-2 focus:ring-[#0085FF] focus:border-[#0085FF] bg-white shadow-2xs">
                     </div>
-                    <span class="text-[10px] text-slate-400 mt-1 block">Candidates will receive a branded invitation email with a direct 1-click join button.</span>
+                    <span class="text-[10px] text-slate-400 mt-1 block">Candidates will receive a branded invitation email with a 1-click join button, ID & passcode, and a summary report will be emailed to bashar3074@gmail.com.</span>
                 </div>
 
                 {{-- Target Audience --}}
@@ -146,23 +146,44 @@
                     </label>
                     <input type="text" 
                            name="session_time" 
-                           value="{{ old('session_time', '7:30 PM – 10:00 PM (BST)') }}" 
-                           placeholder="e.g. 7:30 PM – 10:00 PM (BST)" 
+                           value="{{ old('session_time', $lastSessionTime ?? 'Dec 18, 2026 10:30 AM Dhaka') }}" 
+                           placeholder="e.g. Dec 18, 2026 10:30 AM Dhaka" 
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:ring-2 focus:ring-[#0085FF] bg-white shadow-2xs">
                 </div>
             </div>
 
-            {{-- Optional Note and Submit Row --}}
+            {{-- Meeting ID, Passcode & Custom Note --}}
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-1">
-                
-                <div class="md:col-span-9">
+                <div class="md:col-span-3">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Meeting ID <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <input type="text" 
+                           name="meeting_id" 
+                           value="{{ old('meeting_id', $lastMeetingId ?? '') }}" 
+                           placeholder="e.g. 845 7810 9877" 
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] focus:ring-2 focus:ring-[#0085FF] bg-white shadow-2xs">
+                </div>
+
+                <div class="md:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        Passcode <span class="text-slate-400 font-normal">(Optional)</span>
+                    </label>
+                    <input type="text" 
+                           name="meeting_passcode" 
+                           value="{{ old('meeting_passcode', $lastMeetingPasscode ?? '') }}" 
+                           placeholder="e.g. mU7iuj" 
+                           class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono text-[#00245A] focus:ring-2 focus:ring-[#0085FF] bg-white shadow-2xs">
+                </div>
+
+                <div class="md:col-span-4">
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         Custom Note / Joining Instructions <span class="text-slate-400 font-normal">(Optional)</span>
                     </label>
                     <input type="text" 
                            name="custom_note" 
                            value="{{ old('custom_note') }}" 
-                           placeholder="e.g. Please join 5-10 minutes early. Keep microphone muted until the interactive Q&A session." 
+                           placeholder="e.g. Please join 5-10 minutes early." 
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs text-slate-700 focus:ring-2 focus:ring-[#0085FF] bg-white shadow-2xs">
                 </div>
 

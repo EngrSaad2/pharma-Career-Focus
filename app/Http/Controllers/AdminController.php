@@ -50,9 +50,21 @@ class AdminController extends Controller
         $recentMessages = ContactMessage::latest()->take(5)->get();
 
         $lastMeetingLink = SiteSetting::get('last_seminar_meeting_link', '');
+        $lastMeetingId = SiteSetting::get('last_seminar_meeting_id', '');
+        $lastMeetingPasscode = SiteSetting::get('last_seminar_meeting_passcode', '');
+        $lastSessionTime = SiteSetting::get('last_seminar_session_time', 'Dec 18, 2026 10:30 AM Dhaka');
         $lastMeetingLinkSentAt = SiteSetting::get('last_seminar_meeting_link_sent_at', '');
 
-        return view('admin.dashboard', compact('metrics', 'recentBookings', 'recentMessages', 'lastMeetingLink', 'lastMeetingLinkSentAt'));
+        return view('admin.dashboard', compact(
+            'metrics',
+            'recentBookings',
+            'recentMessages',
+            'lastMeetingLink',
+            'lastMeetingId',
+            'lastMeetingPasscode',
+            'lastSessionTime',
+            'lastMeetingLinkSentAt'
+        ));
     }
 
     // --- Bookings ---
